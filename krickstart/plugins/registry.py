@@ -111,19 +111,25 @@ def builtin_registry() -> PluginRegistry:
     """
     registry = PluginRegistry()
     from krickstart.stacks.django_postgres import DjangoPostgresPlugin
+    from krickstart.stacks.express_mongodb import ExpressMongodbPlugin
     from krickstart.stacks.fastapi_postgres import FastAPIPostgresPlugin
     from krickstart.stacks.flask_postgres import FlaskPostgresPlugin
     from krickstart.stacks.go_gin_postgres import GoGinPostgresPlugin
+    from krickstart.stacks.laravel_mysql import LaravelMysqlPlugin
     from krickstart.stacks.nextjs_postgres import NextjsPostgresPlugin
     from krickstart.stacks.node_postgres_redis import NodePostgresRedisPlugin
+    from krickstart.stacks.spring_boot_mysql import SpringBootMysqlPlugin
     from krickstart.stacks.spring_boot_postgres import SpringBootPostgresPlugin
 
     registry.register(DjangoPostgresPlugin())
+    registry.register(ExpressMongodbPlugin())
     registry.register(FastAPIPostgresPlugin())
     registry.register(FlaskPostgresPlugin())
     registry.register(GoGinPostgresPlugin())
+    registry.register(LaravelMysqlPlugin())
     registry.register(NextjsPostgresPlugin())
     registry.register(NodePostgresRedisPlugin())
+    registry.register(SpringBootMysqlPlugin())
     registry.register(SpringBootPostgresPlugin())
     return registry
 

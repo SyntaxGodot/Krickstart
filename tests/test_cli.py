@@ -45,6 +45,9 @@ class CliTests(unittest.TestCase):
             "nextjs-postgres",
             "go-gin-postgres",
             "spring-boot-postgres",
+            "express-mongodb",
+            "spring-boot-mysql",
+            "laravel-mysql",
         ):
             with self.subTest(stack=stack_name):
                 stack = cli.get_stack(stack_name)

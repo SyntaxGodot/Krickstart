@@ -68,7 +68,7 @@ services:
     ports:
       - "{app["port"]}:{app["port"]}"
     environment:
-      - MONGODB_URI=mongodb://{mongo["user"]}:{mongo["password"]}@mongodb:27017/devspeed_db?authSource=admin
+      - MONGODB_URI=mongodb://{mongo["user"]}:{mongo["password"]}@mongodb:27017/krickstart_db?authSource=admin
     depends_on:
       mongodb:
         condition: service_healthy
@@ -92,7 +92,7 @@ volumes:
 
     def env_file(self, config: Mapping[str, Any]) -> str:
         mongo = config["services"]["mongodb"]
-        return f"MONGODB_URI=mongodb://{mongo['user']}:{mongo['password']}@localhost:{mongo['port']}/devspeed_db?authSource=admin\n"
+        return f"MONGODB_URI=mongodb://{mongo['user']}:{mongo['password']}@localhost:{mongo['port']}/krickstart_db?authSource=admin\n"
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         port = config["services"]["app"]["port"]
