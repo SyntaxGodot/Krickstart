@@ -31,6 +31,32 @@ def is_git_worktree(path: Path | None = None) -> bool:
     return result.returncode == 0 and result.stdout.strip() == "true"
 
 
+def is_secondary_worktree(path: Path | None = None) -> bool:
+    """Return True if path is a linked secondary Git worktree (not the main repository)."""
+    root = (path or Path.cwd()).resolve()
+    git_entry = root / ".git"
+    if git_entry.is_file():
+        return True
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--git-dir", "--git-common-dir"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        if result.returncode == 0:
+            lines = result.stdout.strip().splitlines()
+            if len(lines) >= 2:
+                git_dir = Path(lines[0]).resolve()
+                git_common = Path(lines[1]).resolve()
+                return git_dir != git_common
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        pass
+    return False
+
+
 def worktree_hash(path: Path | None = None, length: int = 6) -> str:
     """Return a short stable hash of the worktree's absolute path."""
     root = (path or Path.cwd()).resolve()
