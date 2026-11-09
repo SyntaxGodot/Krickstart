@@ -58,6 +58,39 @@ class PluginTests(unittest.TestCase):
         with self.assertRaises(PluginError):
             registry.register(ExamplePlugin())
 
+    def test_registry_rejects_empty_name(self):
+        class EmptyNamePlugin(ExamplePlugin):
+            name = ""
+
+        with self.assertRaises(PluginError):
+            PluginRegistry().register(EmptyNamePlugin())
+
+    def test_registry_get_unknown_stack_raises_key_error(self):
+        registry = PluginRegistry()
+        registry.register(ExamplePlugin())
+        with self.assertRaises(KeyError) as ctx:
+            registry.get("nonexistent")
+        self.assertIn("nonexistent", str(ctx.exception))
+        self.assertIn("example", str(ctx.exception))
+
+    def test_coerce_plugin_with_class(self):
+        from krickstart.plugins.registry import _coerce_plugin
+
+        plugin = _coerce_plugin(ExamplePlugin)
+        self.assertIsInstance(plugin, ExamplePlugin)
+
+    def test_coerce_plugin_rejects_invalid_type(self):
+        from krickstart.plugins.registry import _coerce_plugin
+
+        with self.assertRaises(PluginError):
+            _coerce_plugin("not-a-plugin")
+
+    def test_coerce_plugin_factory_returning_invalid(self):
+        from krickstart.plugins.registry import _coerce_plugin
+
+        with self.assertRaises(PluginError):
+            _coerce_plugin(lambda: 42)
+
     def test_registry_records_broken_optional_entry_point(self):
         point = type(
             "Point",
