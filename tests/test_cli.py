@@ -62,6 +62,15 @@ class CliTests(unittest.TestCase):
         compose = stack.compose_yaml(config)
         self.assertIn("127.0.0.1:", compose)
 
+    def test_express_mongodb_starter_and_compose(self):
+        stack = cli.get_stack("express-mongodb")
+        cfg = stack.default_config("demo-express")
+        cfg["services"]["app"]["port"] = 8080
+        starter = stack.starter_files(cfg)
+        self.assertIn("process.env.PORT || 8080", starter["app.js"])
+        compose = stack.compose_yaml(cfg)
+        self.assertIn("mongosh", compose)
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
