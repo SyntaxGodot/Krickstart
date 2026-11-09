@@ -71,6 +71,15 @@ class CliTests(unittest.TestCase):
         compose = stack.compose_yaml(cfg)
         self.assertIn("mongosh", compose)
 
+    def test_spring_boot_postgres_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("spring-boot-postgres")
+        cfg = stack.default_config("demo-spring")
+        cfg["services"]["app"]["port"] = 9090
+        cfg["services"]["postgres"]["port"] = 6432
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("9090" in hint for hint in hints))
+        self.assertTrue(any("6432" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
