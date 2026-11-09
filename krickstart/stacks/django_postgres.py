@@ -130,10 +130,12 @@ services:
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         """Return startup notes for the generated Django environment."""
-        app_port = config["services"]["app"]["port"]
+        app_port = config.get("services", {}).get("app", {}).get("port", 8000)
+        pg_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
         return [
             "App container installs requirements.txt and runs Django's development server.",
             f"Django should be reachable at http://localhost:{app_port} once dependencies finish installing.",
+            f"PostgreSQL database is available on localhost:{pg_port}.",
             "Make sure manage.py and requirements.txt are present at the project root.",
         ]
 
