@@ -9,16 +9,13 @@ clarity for both first-time users and people maintaining a project at scale.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ZitouniNidhal/Krickstart.git
+git clone https://github.com/SyntaxGodot/Krickstart.git
 cd Krickstart
 ```
 
-Replace `OWNER` with the canonical GitHub organization or user once the public
-repository is created.
-
 ### 2. Create an isolated Python environment
 
-Python 3.9 through 3.12 are supported in CI.
+Python 3.10 through 3.13 are supported in CI.
 
 ```bash
 python -m venv .venv
@@ -58,17 +55,29 @@ marked and documented when they are added.
 
 ### 5. Run quality checks
 
+You can run the full suite of local quality gates using the helper script:
+
 ```bash
-python -m ruff check krickstart tests
-python -m ruff format --check krickstart tests
+python scripts/dev.py check
+```
+
+Or run individual checks directly:
+
+```bash
+python -m ruff check .
+python -m ruff format --check .
+python -m black --check krickstart tests scripts
 python -m mypy krickstart
 python -m compileall -q krickstart
 ```
 
-Before committing a formatting change, run:
+Before committing code, auto-format your changes:
 
 ```bash
-python -m ruff format krickstart tests
+python scripts/dev.py format
+# or:
+python -m ruff format .
+python -m black krickstart tests scripts
 ```
 
 ## Coding standards
@@ -85,8 +94,7 @@ python -m ruff format krickstart tests
 - Add type hints to public functions, methods, and meaningful internal helpers.
 - Prefer precise collection types such as `dict[str, Any]`, `Mapping[str, Any]`,
   and `list[str]`.
-- Keep Python 3.9 compatibility; use `Optional` and `Union` where required by
-  the supported interpreter range.
+- Keep Python 3.10+ compatibility (using native `|` union syntax and standard generics).
 - Do not silence type errors broadly. If a narrow ignore is necessary, explain
   why beside the ignore.
 
