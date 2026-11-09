@@ -130,10 +130,11 @@ DATABASE_URL=postgresql://{postgres["user"]}:{postgres["password"]}@localhost:{p
 """
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
-        app_port = config["services"]["app"]["port"]
+        app_port = config.get("services", {}).get("app", {}).get("port", 3000)
+        pg_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
         return [
-            "Next.js App Router running at http://localhost:" + str(app_port),
-            "PostgreSQL listening on 127.0.0.1:" + str(config["services"]["postgres"]["port"]),
+            f"Next.js App Router running at http://localhost:{app_port}",
+            f"PostgreSQL listening on 127.0.0.1:{pg_port}",
             "Local environment variables loaded from .env.krickstart",
         ]
 

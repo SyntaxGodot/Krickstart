@@ -98,6 +98,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("8090" in hint for hint in hints))
         self.assertTrue(any("5439" in hint for hint in hints))
 
+    def test_nextjs_postgres_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("nextjs-postgres")
+        cfg = stack.default_config("demo-next")
+        cfg["services"]["app"]["port"] = 3005
+        cfg["services"]["postgres"]["port"] = 5435
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("3005" in hint for hint in hints))
+        self.assertTrue(any("5435" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
