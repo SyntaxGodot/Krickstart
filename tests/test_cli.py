@@ -125,6 +125,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("5050" in hint for hint in hints))
         self.assertTrue(any("5450" in hint for hint in hints))
 
+    def test_fastapi_postgres_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("fastapi-postgres")
+        cfg = stack.default_config("demo-fastapi")
+        cfg["services"]["app"]["port"] = 8888
+        cfg["services"]["postgres"]["port"] = 5499
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("8888" in hint for hint in hints))
+        self.assertTrue(any("5499" in hint for hint in hints))
+
     def test_node_postgres_redis_hints_reflect_custom_ports(self):
         stack = cli.get_stack("node-postgres-redis")
         cfg = stack.default_config("demo-node")
