@@ -78,3 +78,37 @@ class WorktreeTests(unittest.TestCase):
     def test_is_secondary_worktree_handles_subprocess_error(self) -> None:
         with patch("subprocess.run", side_effect=FileNotFoundError):
             self.assertFalse(worktree.is_secondary_worktree())
+
+    def test_is_git_worktree_handles_timeout(self) -> None:
+        import subprocess
+
+        with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="git", timeout=5)):
+            self.assertFalse(worktree.is_git_worktree())
+
+    def test_is_secondary_worktree_handles_timeout(self) -> None:
+        import subprocess
+
+        with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="git", timeout=5)):
+            self.assertFalse(worktree.is_secondary_worktree())
+
+    def test_is_secondary_worktree_handles_malformed_output(self) -> None:
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(returncode=0, stdout="/single/line\n")
+            self.assertFalse(worktree.is_secondary_worktree())
+
+    def test_is_secondary_worktree_handles_non_zero_exit(self) -> None:
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(returncode=128, stdout="")
+            self.assertFalse(worktree.is_secondary_worktree())
+
+    def test_is_secondary_worktree_with_git_dir_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            git_dir = path / ".git"
+            git_dir.mkdir()
+            with patch("subprocess.run") as mock_run:
+                mock_run.return_value = MagicMock(
+                    returncode=0,
+                    stdout=f"{git_dir}\n{git_dir}\n",
+                )
+                self.assertFalse(worktree.is_secondary_worktree(path))
