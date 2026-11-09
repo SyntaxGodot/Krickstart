@@ -80,6 +80,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("9090" in hint for hint in hints))
         self.assertTrue(any("6432" in hint for hint in hints))
 
+    def test_laravel_mysql_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("laravel-mysql")
+        cfg = stack.default_config("demo-laravel")
+        cfg["services"]["app"]["port"] = 8088
+        cfg["services"]["mysql"]["port"] = 3307
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("8088" in hint for hint in hints))
+        self.assertTrue(any("3307" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
