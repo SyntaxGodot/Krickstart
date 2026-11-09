@@ -133,11 +133,13 @@ REDIS_URL=redis://localhost:{services["redis"]["port"]}
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         """Return startup notes for the generated Node.js environment."""
-        app_port = config["services"]["app"]["port"]
+        app_port = config.get("services", {}).get("app", {}).get("port", 3000)
+        pg_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
+        redis_port = config.get("services", {}).get("redis", {}).get("port", 6379)
         return [
             "App container will run 'npm install && npm run dev' — make sure package.json has a 'dev' script.",
             f"API should be reachable at http://localhost:{app_port} once dependencies finish installing.",
-            "Postgres and Redis are exposed on localhost too, so you can connect with any GUI client.",
+            f"Postgres (127.0.0.1:{pg_port}) and Redis (127.0.0.1:{redis_port}) are accessible on host.",
         ]
 
 
