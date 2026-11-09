@@ -140,6 +140,7 @@ class CliTests(unittest.TestCase):
         with redirect_stdout(output):
             cli.cmd_list(Namespace())
         self.assertIn("flask-postgres", output.getvalue())
+        self.assertIn("krickstart stacks", output.getvalue())
         args = cli.build_parser().parse_args(["up", "--dry-run"])
         self.assertTrue(args.dry_run)
 
@@ -148,8 +149,13 @@ class CliTests(unittest.TestCase):
             original_directory = Path.cwd()
             os.chdir(directory)
             try:
-                with patch("builtins.input", side_effect=["4", "wizard-api"]):
+                output = StringIO()
+                with (
+                    patch("builtins.input", side_effect=["4", "wizard-api"]),
+                    redirect_stdout(output),
+                ):
                     cli.cmd_create(Namespace(project_name=None, force=False, dry_run=False))
+                self.assertIn("krickstart create", output.getvalue())
                 self.assertIn("flask-postgres", Path("krickstart.yaml").read_text())
             finally:
                 os.chdir(original_directory)

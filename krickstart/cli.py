@@ -19,7 +19,7 @@ GENERATED_ENV_EXAMPLE = ".env.example"
 
 
 def cmd_list(_args: argparse.Namespace) -> None:
-    print("\ndevspeed stacks\n")
+    print("\nkrickstart stacks\n")
     for name, description in list_stacks():
         print(f"  {name:<24} {description}")
     print("\nStart one with: krickstart init <stack>")
@@ -75,7 +75,7 @@ def _create_config(
 
 
 def cmd_create(args: argparse.Namespace) -> None:
-    print("\ndevspeed create\n")
+    print("\nkrickstart create\n")
     print("Choose a stack:")
     stacks = list_stacks()
     for index, (_, description) in enumerate(stacks, start=1):
