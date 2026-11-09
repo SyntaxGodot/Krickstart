@@ -1,7 +1,7 @@
-# devspeed roadmap
+# krickstart roadmap
 
 This roadmap is intentionally public and directional. It describes the work
-that helps DevSpeed become a dependable open-source foundation for local
+that helps Krickstart become a dependable open-source foundation for local
 development environments while keeping the core CLI approachable.
 
 Priorities can change as contributors and users teach us more. A roadmap item
@@ -33,7 +33,7 @@ boundary.
 ### Plugin foundation
 
 - Stabilize the `StackPlugin` API and compatibility policy.
-- Discover built-in and third-party stacks through the `devspeed.stacks` entry-point group.
+- Discover built-in and third-party stacks through the `krickstart.stacks` entry-point group.
 - Publish a plugin authoring guide and contract test examples.
 - Keep legacy function-based stack modules working through compatibility wrappers.
 
@@ -71,7 +71,7 @@ contract tests.
 
 ### Local dashboard
 
-- Add a local `devspeed dashboard` command.
+- Add a local `krickstart dashboard` command.
 - Show service status, logs, port mappings, and basic resource usage.
 - Provide restart and stop actions with confirmation for destructive operations.
 - Stream logs over WebSockets without exposing the local Docker socket remotely.
@@ -80,7 +80,7 @@ contract tests.
 
 - Generate OpenAPI stubs or Postman/Insomnia collections for API stacks.
 - Add built-in seed fixtures where a stack can provide safe deterministic data.
-- Add `devspeed doctor --fix` for safe repairs such as regenerating missing
+- Add `krickstart doctor --fix` for safe repairs such as regenerating missing
   outputs or identifying stale Compose files.
 - Add cold-start benchmarks so stack improvements can be measured rather than
   guessed.
@@ -89,7 +89,7 @@ contract tests.
 
 Design an opt-in mode for teams that cannot use Docker:
 
-- Reuse the same `devspeed.yaml` contract.
+- Reuse the same `krickstart.yaml` contract.
 - Detect required host tools before changing files.
 - Create isolated Python or Node environments where appropriate.
 - Start only services that can be safely managed locally.
