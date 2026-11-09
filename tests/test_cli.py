@@ -148,7 +148,7 @@ class CliTests(unittest.TestCase):
             original_directory = Path.cwd()
             os.chdir(directory)
             try:
-                with patch("builtins.input", side_effect=["3", "wizard-api"]):
+                with patch("builtins.input", side_effect=["4", "wizard-api"]):
                     cli.cmd_create(Namespace(project_name=None, force=False, dry_run=False))
                 self.assertIn("flask-postgres", Path("krickstart.yaml").read_text())
             finally:
