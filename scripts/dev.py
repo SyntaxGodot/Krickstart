@@ -30,12 +30,14 @@ def python_module(module: str, *arguments: str) -> list[str]:
 
 
 def format_code() -> None:
-    """Format all Python source and test files with Black."""
+    """Format all Python source and test files with Ruff and Black."""
+    run(python_module("ruff", "format", "."))
     run(python_module("black", "krickstart", "tests", "scripts"))
 
 
 def check_format() -> None:
-    """Verify that Black would not modify the repository."""
+    """Verify that Ruff format and Black would not modify the repository."""
+    run(python_module("ruff", "format", "--check", "."))
     run(python_module("black", "--check", "krickstart", "tests", "scripts"))
 
 
