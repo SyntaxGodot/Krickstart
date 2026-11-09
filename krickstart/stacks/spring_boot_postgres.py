@@ -77,9 +77,11 @@ services:
         return {}
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
+        port = config.get("services", {}).get("app", {}).get("port", 8080)
+        db_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
         return [
-            "Access your app at http://localhost:8080",
-            "Database is available at localhost:5432",
+            f"Access your app at http://localhost:{port}",
+            f"Database is available at localhost:{db_port}",
             "Check logs with 'krickstart logs app'",
         ]
 
