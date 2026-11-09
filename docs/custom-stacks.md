@@ -1,49 +1,107 @@
 # 🛠️ Custom Stacks & Plugins
 
-`devspeed` is designed to be extensible. You can create your own stack templates to standardize environments across your organization.
+`krickstart` is designed from the ground up to be extensible. You can define custom infrastructure contracts directly in `krickstart.yaml` or author standalone Python plugins to distribute standard stack templates across teams.
 
-## Creating a Custom `devspeed.yaml`
+---
 
-You don't always need a plugin. You can manually define your infrastructure in `devspeed.yaml`:
+## 1. Defining a Custom `krickstart.yaml`
+
+You don't necessarily need a Python package to build custom environments. You can specify services directly in `krickstart.yaml`:
 
 ```yaml
-project: my-enterprise-app
+project: my-enterprise-api
 stack: custom
+
 services:
   api:
     port: 8000
-    image: my-company/api:latest
-  db:
+    image: python:3.12-slim
+  postgres:
     port: 5432
-    db: app_db
-    user: admin
-    password: secret_password
+    db: app_development
+    user: postgres
+    password: dev_secret_password
+
 lifecycle:
-  install: npm install && npm run build
-  dev: npm run dev
+  install: pip install -r requirements.txt
+  dev: uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Developing a Stack Plugin
+---
 
-To distribute stacks as a package, you can create a Python plugin.
+## 2. Authoring a Stack Plugin
 
-### 1. Define the Stack Logic
-Create a class that inherits from the `BaseStack` (or the relevant stack type). Define the services, default ports, and environment variables.
+To package and share custom stacks with your organization, implement a `StackPlugin` and register it via standard Python entry points.
 
-### 2. Register the Entry Point
-In your `pyproject.toml`, register your stack so `devspeed` can discover it:
+### Step 1: Implement the `StackPlugin` Protocol
+
+Create a plugin module implementing the required interface:
+
+```python
+from __future__ import annotations
+
+from typing import Any, Mapping
+from krickstart.plugin import StackPlugin
+
+class MicroservicePlugin(StackPlugin):
+    @property
+    def name(self) -> str:
+        return "company-microservice"
+
+    @property
+    def description(self) -> str:
+        return "Internal corporate microservice with Postgres and Redis"
+
+    def default_config(self, project_name: str) -> dict[str, Any]:
+        return {
+            "project": project_name,
+            "stack": self.name,
+            "services": {
+                "postgres": {"port": 5432, "db": f"{project_name}_db", "user": "postgres", "password": "password"},
+                "redis": {"port": 6379},
+            },
+        }
+
+    def starter_files(self, config: Mapping[str, Any]) -> dict[str, str]:
+        return {
+            "main.py": "# Enterprise microservice entrypoint\n",
+            "requirements.txt": "fastapi\nuvicorn\npsycopg2-binary\nredis\n",
+        }
+
+    def compose_yaml(self, config: Mapping[str, Any]) -> str:
+        # Return rendered Compose YAML string
+        ...
+
+    def env_file(self, config: Mapping[str, Any]) -> str:
+        # Return generated connection string environment file
+        ...
+
+    def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
+        return ["API available at http://127.0.0.1:8000"]
+
+plugin = MicroservicePlugin()
+```
+
+### Step 2: Register Entry Point in `pyproject.toml`
+
+Expose your plugin via the `krickstart.stacks` entry point group:
 
 ```toml
-[project.entry-points."devspeed.stacks"]
-my-custom-stack = "my_plugin.stacks.my_stack:plugin"
+[project.entry-points."krickstart.stacks"]
+company-microservice = "my_company_stacks.microservice:plugin"
 ```
 
-### 3. Distribution
-Once published to PyPI or installed via `pip install -e .`, your stack will appear in `devspeed list`.
+### Step 3: Installation and Discovery
 
-## Lifecycle Hooks
+Once published internally or installed in editable mode:
 
-`devspeed` supports two primary lifecycle hooks that run inside the application container:
+```bash
+pip install -e .
+```
 
-- `lifecycle.install`: Runs once during the initial setup (e.g., `pip install`, `npm install`).
-- `lifecycle.dev`: The command that starts your application (e.g., `python main.py`, `npm run dev`).
+Your stack will immediately appear in the registry and terminal wizard:
+
+```bash
+krickstart list
+krickstart create
+```
