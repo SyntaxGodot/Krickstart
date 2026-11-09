@@ -1,44 +1,94 @@
 # 🔍 Troubleshooting Guide
 
-Common issues and how to resolve them.
+Common issues and step-by-step instructions to resolve them.
 
-## 🐳 Docker Issues
+---
 
-### "Docker daemon not running"
-`devspeed` requires Docker to be active. 
-- **Windows/Mac**: Ensure Docker Desktop is started.
-- **Linux**: Run `sudo systemctl start docker`.
-- **Verification**: Run `docker ps` in your terminal.
+## 🩺 Quick Diagnostic Check
 
-### Port Conflicts
-If you see an error like `Bind for 0.0.0.0:5432 failed: port is already allocated`:
-1. Identify the process using the port:
-   - **Mac/Linux**: `lsof -i :5432`
+When experiencing any unexpected issue, run the built-in diagnostic tool first:
+
+```bash
+krickstart doctor
+```
+
+If safe configuration assets (such as `.env.example`) are missing or stale, run with the auto-repair flag:
+
+```bash
+krickstart doctor --fix
+```
+
+---
+
+## 🐳 Docker & Compose Issues
+
+### "Docker CLI is not installed or not on PATH"
+`krickstart` requires Docker and Docker Compose v2 to orchestrate containers.
+- **Windows / macOS**: Ensure Docker Desktop is launched and the Docker daemon is fully started.
+- **Linux**: Verify the systemd service is active: `sudo systemctl status docker`.
+- **Verification**: Run `docker compose version` in your terminal. Ensure Compose v2 is enabled.
+
+### Port Conflicts (e.g. `port is already allocated`)
+If a container fails to bind to `127.0.0.1:<port>`:
+1. Run pre-flight check to detect occupied ports:
+   ```bash
+   krickstart doctor
+   ```
+2. Locate the competing process:
+   - **macOS / Linux**: `lsof -i :5432`
    - **Windows**: `netstat -ano | findstr :5432`
-2. Either kill the process or change the port in your `devspeed.yaml`:
+3. Adjust the conflicting port in your `krickstart.yaml`:
    ```yaml
    services:
      postgres:
-       port: 5433 # Changed from 5432
+       port: 5433
    ```
-3. Run `devspeed up` again.
+4. Restart the environment:
+   ```bash
+   krickstart up
+   ```
 
-## 📄 Configuration Issues
+---
 
-### "Invalid YAML"
-Ensure your `devspeed.yaml` follows the correct indentation. Avoid using tabs.
-- **Tip**: Use a YAML validator or the `devspeed doctor` command to find the error.
+## 🌳 Git Worktree Collisions
 
-### "Stack not found"
-If a stack from `devspeed list` isn't working:
-1. Update `devspeed`: `pip install --upgrade devspeed`.
-2. Check if you have the necessary Docker images available.
+If you maintain multiple worktrees for the same repository and experience host port or Compose project name collisions:
 
-## 🚀 Performance Tips
+1. Run the worktree inspection command in your checkout directory:
+   ```bash
+   krickstart worktree
+   ```
+2. `krickstart` automatically computes a deterministic port offset (e.g. `+900`) and unique project suffix (e.g. `-99f358`) based on the absolute path hash of the worktree.
+3. If you want to run standard ports instead of worktree offsets, pass `--no-worktree`:
+   ```bash
+   krickstart up --no-worktree
+   ```
 
-### Slow Container Start
-If your containers take too long to start, check the `healthcheck` logs:
+---
+
+## 📄 Configuration & Template Issues
+
+### "krickstart.yaml is missing or invalid"
+- Ensure `krickstart.yaml` exists in your root project directory.
+- Verify that both `project` and `stack` are defined as non-empty strings.
+- Validate YAML indentation:
+  ```bash
+  krickstart validate
+  ```
+
+### Stale Generated Files
+If you edited `krickstart.yaml` but changes do not appear in `docker-compose.krickstart.yml` or `.env.krickstart`:
+1. Check sync status: `krickstart doctor`
+2. Run `krickstart doctor --fix` to regenerate matching compose and environment templates.
+3. Or rerun `krickstart up` directly.
+
+---
+
+## 🧹 Complete Reset
+
+If database migrations fail or persistent volumes are corrupted, wipe the environment and recreate it cleanly:
+
 ```bash
-docker inspect <container_id> --format='{{json .State.Health}}'
+krickstart cleanup
+krickstart up
 ```
-You can adjust the health check intervals in the stack definition if you are creating a custom plugin.
