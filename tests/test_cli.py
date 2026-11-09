@@ -125,6 +125,17 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("5050" in hint for hint in hints))
         self.assertTrue(any("5450" in hint for hint in hints))
 
+    def test_node_postgres_redis_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("node-postgres-redis")
+        cfg = stack.default_config("demo-node")
+        cfg["services"]["app"]["port"] = 3030
+        cfg["services"]["postgres"]["port"] = 5433
+        cfg["services"]["redis"]["port"] = 6380
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("3030" in hint for hint in hints))
+        self.assertTrue(any("5433" in hint for hint in hints))
+        self.assertTrue(any("6380" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
