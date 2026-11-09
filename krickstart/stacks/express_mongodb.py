@@ -40,9 +40,20 @@ class ExpressMongodbPlugin(StackPlugin):
         }
 
     def starter_files(self, config: Mapping[str, Any]) -> dict[str, str]:
+        port = config.get("services", {}).get("app", {}).get("port", 3000)
         return {
             "package.json": '{\n  "name": "krickstart-express",\n  "version": "1.0.0",\n  "scripts": { "dev": "node app.js" },\n  "dependencies": { "express": "^4.19.0", "mongoose": "^8.0.0" }\n}',
-            "app.js": 'const express = require("express");\nconst mongoose = require("mongoose");\n\nconst app = express();\nconst port = 3000;\n\nmongoose.connect(process.env.MONGODB_URI).then(() => console.log("Connected to MongoDB"));\n\napp.get("/", (req, res) => res.json({ message: "Your krickstart app is running" }));\n\napp.listen(port, () => console.log(`App listening on port ${port}`));',
+            "app.js": (
+                'const express = require("express");\n'
+                'const mongoose = require("mongoose");\n\n'
+                "const app = express();\n"
+                f"const port = process.env.PORT || {port};\n\n"
+                "mongoose.connect(process.env.MONGODB_URI)\n"
+                '  .then(() => console.log("Connected to MongoDB"))\n'
+                '  .catch(err => console.error("MongoDB connection error:", err));\n\n'
+                'app.get("/", (req, res) => res.json({ message: "Your krickstart app is running", port }));\n\n'
+                "app.listen(port, () => console.log(`App listening on port ${port}`));\n"
+            ),
         }
 
     def compose_yaml(self, config: Mapping[str, Any]) -> str:
@@ -81,7 +92,7 @@ services:
       - MONGO_INITDB_ROOT_USERNAME={mongo["user"]}
       - MONGO_INITDB_ROOT_PASSWORD={mongo["password"]}
     healthcheck:
-      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD-SHELL", "mongosh --eval \\"db.adminCommand('ping')\\" || mongo --eval \\"db.adminCommand('ping')\\""]
       interval: 3s
       timeout: 3s
       retries: 10
