@@ -43,6 +43,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 from krickstart.plugin import StackPlugin
 
+
 class MicroservicePlugin(StackPlugin):
     @property
     def name(self) -> str:
@@ -57,7 +58,12 @@ class MicroservicePlugin(StackPlugin):
             "project": project_name,
             "stack": self.name,
             "services": {
-                "postgres": {"port": 5432, "db": f"{project_name}_db", "user": "postgres", "password": "password"},
+                "postgres": {
+                    "port": 5432,
+                    "db": f"{project_name}_db",
+                    "user": "postgres",
+                    "password": "password",
+                },
                 "redis": {"port": 6379},
             },
         }
@@ -78,6 +84,7 @@ class MicroservicePlugin(StackPlugin):
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         return ["API available at http://127.0.0.1:8000"]
+
 
 plugin = MicroservicePlugin()
 ```
