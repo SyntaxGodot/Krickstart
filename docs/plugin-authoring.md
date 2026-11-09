@@ -3,28 +3,46 @@
 A stack plugin is a Python package that exports a `StackPlugin` instance through
 Python entry points.
 
-## Minimal plugin
+## Minimal Plugin Example
 
 ```python
-from devspeed import StackPlugin
+from __future__ import annotations
+
+from typing import Any, Mapping
+from krickstart.plugin import StackPlugin
 
 
 class AcmeStack(StackPlugin):
-    name = "acme-postgres"
-    description = "Acme service with Postgres"
-    api_version = "1.0"
+    @property
+    def name(self) -> str:
+        return "acme-postgres"
 
-    def default_config(self, project_name):
-        return {"project": project_name, "stack": self.name, "services": {}}
+    @property
+    def description(self) -> str:
+        return "Acme service with PostgreSQL"
 
-    def compose_yaml(self, config):
-        return "services: {}"
+    def default_config(self, project_name: str) -> dict[str, Any]:
+        return {
+            "project": project_name,
+            "stack": self.name,
+            "services": {
+                "postgres": {
+                    "port": 5432,
+                    "db": f"{project_name}_db",
+                    "user": "postgres",
+                    "password": "password",
+                }
+            },
+        }
 
-    def env_file(self, config):
-        return ""
+    def compose_yaml(self, config: Mapping[str, Any]) -> str:
+        return "services: {}\n"
 
-    def post_up_hints(self, config):
-        return []
+    def env_file(self, config: Mapping[str, Any]) -> str:
+        return "DATABASE_URL=postgresql://postgres:password@localhost:5432/acme_db\n"
+
+    def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
+        return ["Acme service is ready for development."]
 
 
 plugin = AcmeStack()
@@ -32,26 +50,19 @@ plugin = AcmeStack()
 
 ## Packaging
 
-Use a package name such as `devspeed-stack-acme` and declare the entry point in
+Use a package name such as `krickstart-stack-acme` and declare the entry point in
 `pyproject.toml`:
 
 ```toml
 [project]
-name = "devspeed-stack-acme"
-dependencies = ["devspeed>=0.1,<2"]
+name = "krickstart-stack-acme"
+dependencies = ["krickstart>=1.2"]
 
-[project.entry-points."devspeed.stacks"]
-acme-postgres = "acme_devspeed:plugin"
+[project.entry-points."krickstart.stacks"]
+acme-postgres = "acme_krickstart:plugin"
 ```
 
-After installation, `devspeed list` discovers the plugin without a source change.
-The entry-point key is a distribution identifier; `StackPlugin.name` is the
-stable value users put in `devspeed.yaml`. They should normally match.
-
-## Compatibility rules
-
-- Use the same major `api_version` as the supported DevSpeed release.
-- Keep `name` stable once published; renaming it breaks existing config files.
-- Return JSON/YAML-safe values from `default_config`.
-- Never write outside the project directory from plugin rendering methods.
-- Add contract tests for Compose parsing, starter files, and clean-directory setup.
+After installation (`pip install -e .`), `krickstart list` discovers the plugin
+automatically. The entry-point key is a distribution identifier;
+`StackPlugin.name` is the stable value users put in `krickstart.yaml`. They
+should normally match.
