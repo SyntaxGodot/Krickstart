@@ -101,10 +101,12 @@ services:
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         """Return startup notes for the generated Flask environment."""
-        port = config["services"]["app"]["port"]
+        port = config.get("services", {}).get("app", {}).get("port", 5000)
+        pg_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
         return [
             "App container installs requirements.txt and runs Flask in debug mode.",
             f"API should be reachable at http://localhost:{port} once dependencies finish installing.",
+            f"PostgreSQL database is available on localhost:{pg_port}.",
             "Make sure app.py exposes a Flask app named 'app'.",
         ]
 
