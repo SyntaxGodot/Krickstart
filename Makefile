@@ -40,3 +40,4 @@ build:
 
 clean:
 	$(PYTHON) scripts/dev.py clean
+
