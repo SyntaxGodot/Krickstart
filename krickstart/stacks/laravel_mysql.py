@@ -101,10 +101,12 @@ volumes:
         return f"DB_HOST=localhost\nDB_PORT={mysql['port']}\nDB_DATABASE={mysql['db']}\nDB_USERNAME={mysql['user']}\nDB_PASSWORD={mysql['password']}\n"
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
-        port = config["services"]["app"]["port"]
+        port = config.get("services", {}).get("app", {}).get("port", 8000)
+        mysql_port = config.get("services", {}).get("mysql", {}).get("port", 3306)
         return [
             "App container runs composer install and artisan serve.",
             f"App should be reachable at http://localhost:{port} once dependencies finish installing.",
+            f"MySQL database is accessible on localhost:{mysql_port}.",
             "Make sure you have a valid Laravel project structure.",
         ]
 
