@@ -128,10 +128,11 @@ DATABASE_URL=postgresql://{postgres["user"]}:{postgres["password"]}@localhost:{p
 """
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
-        app_port = config["services"]["app"]["port"]
+        app_port = config.get("services", {}).get("app", {}).get("port", 8080)
+        pg_port = config.get("services", {}).get("postgres", {}).get("port", 5432)
         return [
             f"Go Gin API server listening at http://localhost:{app_port}",
-            f"PostgreSQL database accessible on 127.0.0.1:{config['services']['postgres']['port']}",
+            f"PostgreSQL database accessible on 127.0.0.1:{pg_port}",
             "Local environment configuration written to .env.krickstart",
         ]
 
