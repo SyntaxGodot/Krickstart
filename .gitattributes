@@ -25,6 +25,9 @@
 Dockerfile text
 *.dockerignore text
 
+# Build
+Makefile text eol=lf
+
 # Git config
 .gitignore text
 .gitattributes text
