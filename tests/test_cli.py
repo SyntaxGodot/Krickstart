@@ -107,6 +107,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("3005" in hint for hint in hints))
         self.assertTrue(any("5435" in hint for hint in hints))
 
+    def test_django_postgres_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("django-postgres")
+        cfg = stack.default_config("demo-django")
+        cfg["services"]["app"]["port"] = 8008
+        cfg["services"]["postgres"]["port"] = 5438
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("8008" in hint for hint in hints))
+        self.assertTrue(any("5438" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
