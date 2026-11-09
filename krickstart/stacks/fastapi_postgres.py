@@ -102,10 +102,12 @@ DATABASE_URL=postgresql://{postgres["user"]}:{postgres["password"]}@localhost:{p
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
         """Return startup notes for the generated FastAPI environment."""
-        app_port = config["services"]["app"]["port"]
+        app_port = config["services"].get("app", {}).get("port", 8000)
+        db_port = config["services"].get("postgres", {}).get("port", 5432)
         return [
             "App container installs from requirements.txt and runs uvicorn with --reload.",
             f"API should be reachable at http://localhost:{app_port} once dependencies finish installing.",
+            f"Postgres is exposed on host port {db_port}.",
             "Make sure you have a main.py with a FastAPI 'app' instance at the project root.",
         ]
 
