@@ -100,10 +100,12 @@ volumes:
         return f"SPRING_DATASOURCE_URL=jdbc:mysql://localhost:{mysql['port']}/{mysql['db']}\n"
 
     def post_up_hints(self, config: Mapping[str, Any]) -> list[str]:
-        port = config["services"]["app"]["port"]
+        app_port = config["services"].get("app", {}).get("port", 8080)
+        db_port = config["services"].get("mysql", {}).get("port", 3306)
         return [
             "App container runs Maven install and spring-boot:run.",
-            f"API should be reachable at http://localhost:{port} once the JVM starts.",
+            f"API should be reachable at http://localhost:{app_port} once the JVM starts.",
+            f"MySQL is exposed on host port {db_port}.",
             "Make sure you have the Maven wrapper (mvnw) in your project root.",
         ]
 
