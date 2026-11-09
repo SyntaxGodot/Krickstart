@@ -51,3 +51,30 @@ class WorktreeTests(unittest.TestCase):
             path = Path(temp_dir)
             suffix = worktree.worktree_project_suffix(path)
             self.assertEqual(suffix, worktree.worktree_hash(path))
+
+    def test_is_secondary_worktree_detects_git_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            git_file = path / ".git"
+            git_file.write_text("gitdir: /path/to/main/.git/worktrees/branch\n", encoding="utf-8")
+            self.assertTrue(worktree.is_secondary_worktree(path))
+
+    def test_is_secondary_worktree_detects_main_repo(self) -> None:
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(
+                returncode=0,
+                stdout="/repo/.git\n/repo/.git\n",
+            )
+            self.assertFalse(worktree.is_secondary_worktree())
+
+    def test_is_secondary_worktree_detects_linked_worktree(self) -> None:
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(
+                returncode=0,
+                stdout="/repo/.git/worktrees/feature\n/repo/.git\n",
+            )
+            self.assertTrue(worktree.is_secondary_worktree())
+
+    def test_is_secondary_worktree_handles_subprocess_error(self) -> None:
+        with patch("subprocess.run", side_effect=FileNotFoundError):
+            self.assertFalse(worktree.is_secondary_worktree())
