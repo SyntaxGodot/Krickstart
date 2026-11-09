@@ -55,29 +55,30 @@ marked and documented when they are added.
 
 ### 5. Run quality checks
 
-You can run the full suite of local quality gates using the helper script:
+You can run the full suite of local quality gates using `make` or the helper script:
 
 ```bash
+make check
+# or:
 python scripts/dev.py check
 ```
 
 Or run individual checks directly:
 
 ```bash
-python -m ruff check .
-python -m ruff format --check .
-python -m black --check krickstart tests scripts
-python -m mypy krickstart
-python -m compileall -q krickstart
+make test          # or: python -m pytest -q
+make lint          # or: python -m ruff check .
+make format-check  # or: python -m ruff format --check .
+make typecheck     # or: python -m mypy krickstart
+make compile       # or: python -m compileall -q krickstart
 ```
 
 Before committing code, auto-format your changes:
 
 ```bash
-python scripts/dev.py format
+make format
 # or:
-python -m ruff format .
-python -m black krickstart tests scripts
+python scripts/dev.py format
 ```
 
 ## Coding standards
