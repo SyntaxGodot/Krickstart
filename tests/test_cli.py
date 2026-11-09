@@ -89,6 +89,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("8088" in hint for hint in hints))
         self.assertTrue(any("3307" in hint for hint in hints))
 
+    def test_spring_boot_mysql_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("spring-boot-mysql")
+        cfg = stack.default_config("demo-spring-mysql")
+        cfg["services"]["app"]["port"] = 8085
+        cfg["services"]["mysql"]["port"] = 3308
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("8085" in hint for hint in hints))
+        self.assertTrue(any("3308" in hint for hint in hints))
+
     def test_go_gin_postgres_hints_reflect_custom_ports(self):
         stack = cli.get_stack("go-gin-postgres")
         cfg = stack.default_config("demo-gin")
