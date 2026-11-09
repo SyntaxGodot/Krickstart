@@ -89,6 +89,15 @@ class CliTests(unittest.TestCase):
         self.assertTrue(any("8088" in hint for hint in hints))
         self.assertTrue(any("3307" in hint for hint in hints))
 
+    def test_go_gin_postgres_hints_reflect_custom_ports(self):
+        stack = cli.get_stack("go-gin-postgres")
+        cfg = stack.default_config("demo-gin")
+        cfg["services"]["app"]["port"] = 8090
+        cfg["services"]["postgres"]["port"] = 5439
+        hints = stack.post_up_hints(cfg)
+        self.assertTrue(any("8090" in hint for hint in hints))
+        self.assertTrue(any("5439" in hint for hint in hints))
+
     def test_init_dry_run_does_not_write_files(self):
         with tempfile.TemporaryDirectory() as directory:
             original_directory = Path.cwd()
